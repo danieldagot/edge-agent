@@ -94,17 +94,13 @@ def _parse_line(line: str) -> tuple[str | None, str | None]:
     if not rest:
         return key, ""
 
-    if rest.startswith('"'):
-        closing = rest.find('"', 1)
-        if closing != -1:
-            return key, _unescape_double(rest[1:closing])
-        return key, _unescape_double(rest[1:])
-
-    if rest.startswith("'"):
-        closing = rest.find("'", 1)
-        if closing != -1:
-            return key, _unescape_single(rest[1:closing])
-        return key, _unescape_single(rest[1:])
+    quote = rest[0]
+    if quote in ('"', "'"):
+        closing = 1
+        while closing < len(rest) and rest[closing] != quote:
+            closing += 2 if rest[closing] == "\\" else 1
+        unescape = _unescape_double if quote == '"' else _unescape_single
+        return key, unescape(rest[1:closing])
 
     return key, _strip_inline_comment(rest)
 
