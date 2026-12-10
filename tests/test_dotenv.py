@@ -32,6 +32,21 @@ class TestParsing:
         env.write_text('FOO="hello world"\n')
         assert dotenv_values(str(env)) == {"FOO": "hello world"}
 
+    @pytest.mark.parametrize(
+        ("value", "expected"),
+        [
+            (r'"say \"hello\" now" # comment', 'say "hello" now'),
+            (r"'it\'s working' # comment", "it's working"),
+            (r'"folder\\" # comment', "folder\\"),
+        ],
+    )
+    def test_escaped_quotes_and_backslashes_in_quoted_values(
+        self, tmp_path, value, expected
+    ):
+        env = tmp_path / ".env"
+        env.write_text(f"FOO={value}\n")
+        assert dotenv_values(str(env)) == {"FOO": expected}
+
     def test_comment_lines_ignored(self, tmp_path):
         env = tmp_path / ".env"
         env.write_text("# this is a comment\nFOO=bar\n")
